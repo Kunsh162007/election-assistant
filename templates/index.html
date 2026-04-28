@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElectoGuide — AI-Powered Election Assistant</title>
+  <meta name="description" content="ElectoGuide is a free, nonpartisan AI assistant that helps you understand voter registration, election timelines, EVM voting, and your rights as a voter." />
+  <meta name="keywords" content="voter registration, election guide, EVM, voter ID, EPIC card, India elections, polling booth" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗳️</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- Offline Banner -->
+  <div class="offline-banner hidden" id="offlineBanner">
+    <span>⚡ You're offline — some features may not work</span>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🗳️</span>
+        <span class="logo-text">ElectoGuide</span>
+      </div>
+      <nav class="header-nav" role="navigation" aria-label="Main navigation">
+        <button class="nav-btn active" data-view="chat" aria-label="Chat view">Chat</button>
+        <button class="nav-btn" data-view="quiz" aria-label="Quiz view">Quiz</button>
+        <button class="nav-btn" data-view="timeline" aria-label="Timeline view">Timeline</button>
+        <button class="nav-btn" data-view="about" aria-label="About view">About</button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <span class="theme-icon-light">🌙</span>
+          <span class="theme-icon-dark">☀️</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" aria-label="Hero section">
+    <div class="hero-bg">
+      <div class="hero-star star-1">★</div>
+      <div class="hero-star star-2">★</div>
+      <div class="hero-star star-3">★</div>
+      <div class="hero-particles" id="heroParticles"></div>
+    </div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Powered by Google Gemini AI</p>
+      <h1 class="hero-title">Understand Your<br/><em>Vote. Your Voice.</em></h1>
+      <p class="hero-subtitle">Ask anything about elections — registration, timelines, EVM voting, your rights, and more. Nonpartisan. Free. Instant.</p>
+    </div>
+  </section>
+
+  <!-- Main App -->
+  <main class="app-container">
+
+    <!-- CHAT VIEW -->
+    <div class="view active" id="view-chat" role="tabpanel">
+
+      <!-- Quick Topics -->
+      <section class="quick-topics" aria-label="Quick topics">
+        <h2 class="section-label">Quick Topics</h2>
+        <div class="topics-grid">
+          {% for topic in quick_topics %}
+          <button class="topic-chip" data-query="{{ topic.query }}" aria-label="{{ topic.label }}">
+            <span class="chip-icon">{{ topic.icon }}</span>
+            <span class="chip-label">{{ topic.label }}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Chat Window -->
+      <section class="chat-section" aria-label="Chat">
+        <div class="chat-header-bar">
+          <span class="chat-status" id="chatStatus">
+            <span class="status-dot"></span> ElectoGuide AI
+          </span>
+          <div class="chat-actions-bar">
+            <button class="chat-bar-btn" id="exportBtn" title="Export chat as PDF" aria-label="Export chat">
+              📄
+            </button>
+            <button class="chat-bar-btn" id="clearBtn" title="Clear chat" aria-label="Clear chat">
+              🗑️
+            </button>
+          </div>
+        </div>
+
+        <div class="chat-window" id="chatWindow" role="log" aria-live="polite">
+          <!-- Welcome message -->
+          <div class="message bot-message welcome-message">
+            <div class="msg-avatar">🗳️</div>
+            <div class="msg-bubble">
+              <p>Hello! I'm <strong>ElectoGuide</strong>, your nonpartisan election assistant. 👋</p>
+              <p>I can help you understand voter registration, election timelines, how to use the EVM, your voting rights, and everything in between.</p>
+              <p class="msg-hint">💡 Try a quick topic above, take the <button class="inline-link" data-view="quiz">Voter Readiness Quiz</button>, or type below.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Typing indicator -->
+        <div class="typing-indicator hidden" id="typingIndicator">
+          <div class="msg-avatar small">🗳️</div>
+          <div class="typing-dots">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <!-- Input -->
+        <div class="chat-input-area">
+          <textarea
+            id="chatInput"
+            class="chat-input"
+            placeholder="Ask about voter registration, elections, EVMs..."
+            rows="1"
+            maxlength="2000"
+            aria-label="Type your message"
+          ></textarea>
+          <div class="input-meta">
+            <span class="char-counter" id="charCounter">0 / 2000</span>
+          </div>
+          <button class="send-btn" id="sendBtn" title="Send message" aria-label="Send message">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+        <p class="disclaimer">ElectoGuide provides general civic information. Always verify with your official election authority (eci.gov.in).</p>
+      </section>
+    </div>
+
+    <!-- QUIZ VIEW -->
+    <div class="view" id="view-quiz" role="tabpanel">
+      <section class="quiz-section">
+        <!-- Quiz Intro -->
+        <div class="quiz-intro" id="quizIntro">
+          <div class="quiz-intro-icon">📊</div>
+          <h2>Voter Readiness Quiz</h2>
+          <p>Answer 6 quick questions to find out how prepared you are to vote — and get a personalized action plan.</p>
+          <button class="quiz-start-btn" id="quizStartBtn">Start Quiz →</button>
+        </div>
+
+        <!-- Quiz Questions (one at a time) -->
+        <div class="quiz-active hidden" id="quizActive">
+          <div class="quiz-progress">
+            <div class="quiz-progress-bar" id="quizProgressBar" style="width: 0%"></div>
+          </div>
+          <div class="quiz-step-label" id="quizStepLabel">Question 1 of 6</div>
+          <div class="quiz-question-card" id="quizQuestionCard">
+            <h3 class="quiz-question-text" id="quizQuestionText"></h3>
+            <div class="quiz-options" id="quizOptions"></div>
+          </div>
+          <div class="quiz-nav">
+            <button class="quiz-nav-btn" id="quizPrevBtn" disabled>← Back</button>
+            <button class="quiz-nav-btn primary" id="quizNextBtn" disabled>Next →</button>
+          </div>
+        </div>
+
+        <!-- Quiz Results -->
+        <div class="quiz-results hidden" id="quizResults">
+          <div class="quiz-score-ring" id="quizScoreRing">
+            <svg viewBox="0 0 120 120">
+              <circle class="ring-bg" cx="60" cy="60" r="52" />
+              <circle class="ring-fill" cx="60" cy="60" r="52" id="quizRingFill" />
+            </svg>
+            <div class="ring-text" id="quizScoreText">0%</div>
+          </div>
+          <h2 id="quizResultMessage">Calculating...</h2>
+          <div class="quiz-ai-tip hidden" id="quizAiTip"></div>
+          <div class="quiz-actions-list" id="quizActionsList"></div>
+          <div class="quiz-result-actions">
+            <button class="quiz-action-btn" id="quizShareBtn">📤 Share Results</button>
+            <button class="quiz-action-btn" id="quizAskBtn" data-view="chat">💬 Ask ElectoGuide</button>
+            <button class="quiz-action-btn" id="quizRetakeBtn">🔄 Retake Quiz</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TIMELINE VIEW -->
+    <div class="view" id="view-timeline" role="tabpanel">
+      <section class="timeline-section">
+        <div class="timeline-header">
+          <h2>Election Timeline</h2>
+          <p>A typical Indian election cycle from start to finish</p>
+        </div>
+        <div class="timeline">
+          {% for step in timeline %}
+          <div class="timeline-item reveal-item" style="--index: {{ loop.index0 }}">
+            <div class="timeline-connector">
+              <div class="timeline-dot">{{ step.icon }}</div>
+              {% if not loop.last %}<div class="timeline-line"></div>{% endif %}
+            </div>
+            <div class="timeline-content">
+              <h3>{{ step.phase }}</h3>
+              <p>{{ step.desc }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="timeline-cta">
+          <p>Have questions about any of these steps?</p>
+          <button class="cta-btn" data-view="chat">Ask ElectoGuide →</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ABOUT VIEW -->
+    <div class="view" id="view-about" role="tabpanel">
+      <section class="about-section">
+        <div class="about-hero">
+          <div class="about-icon">🗳️</div>
+          <h2>About ElectoGuide</h2>
+          <p class="about-subtitle">Making democracy accessible, one question at a time.</p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-card reveal-item">
+            <div class="about-card-icon">🤖</div>
+            <h3>Powered by Gemini AI</h3>
+            <p>Built on Google's Gemini 2.0 Flash model for accurate, conversational answers about elections worldwide.</p>
+          </div>
+          <div class="about-card reveal-item">
+            <div class="about-card-icon">⚖️</div>
+            <h3>100% Nonpartisan</h3>
+            <p>ElectoGuide never endorses candidates, parties, or positions. Our mission is civic education, not influence.</p>
+          </div>
+          <div class="about-card reveal-item">
+            <div class="about-card-icon">🇮🇳</div>
+            <h3>India-Focused</h3>
+            <p>Deep knowledge of ECI processes, EVM voting, EPIC cards, NVSP portal, and state-specific election procedures.</p>
+          </div>
+          <div class="about-card reveal-item">
+            <div class="about-card-icon">🔒</div>
+            <h3>Privacy First</h3>
+            <p>No personal data collected. No login required. Your questions stay between you and the AI.</p>
+          </div>
+        </div>
+
+        <div class="about-tech">
+          <h3>Built With</h3>
+          <div class="tech-stack">
+            <span class="tech-badge">Google Gemini 2.0</span>
+            <span class="tech-badge">Python Flask</span>
+            <span class="tech-badge">Vanilla JS</span>
+            <span class="tech-badge">Docker</span>
+          </div>
+        </div>
+
+        <p class="about-disclaimer">
+          ElectoGuide is an informational tool. Always verify deadlines and requirements with your official election authority (eci.gov.in, nvsp.in) before taking action.
+        </p>
+      </section>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>ElectoGuide &mdash; Built for GDG Prompt Wars &mdash; Powered by Google Gemini</p>
+    <p class="footer-note">Nonpartisan civic education tool &bull; Not affiliated with any government agency</p>
+  </footer>
+
+  <!-- Quiz data for JS -->
+  <script>window.__QUIZ_DATA__ = {{ quiz_questions | tojson }};</script>
+  <script src="/static/script.js"></script>
+</body>
+</html>

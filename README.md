@@ -1,6 +1,6 @@
 # 🗳️ ElectoGuide — AI-Powered Election Assistant
 
-> **GDG Prompt Wars Submission** | Built with Google Gemini AI + Google Cloud Run
+> **GDG Prompt Wars Submission (Virtual Track)** | Built with Google Gemini 2.0 Flash + Google Cloud Run
 
 [![Deploy to Cloud Run](https://deploy.cloud.run/button.svg)](https://deploy.cloud.run)
 
@@ -8,26 +8,23 @@
 
 ## 📌 Chosen Vertical
 
-**Civic Education & Democratic Participation**
+**Civic Education & Democratic Participation (India Focus)**
 
-ElectoGuide helps citizens — especially first-time voters — understand the election process from start to finish in a friendly, interactive, and nonpartisan way.
+ElectoGuide helps Indian citizens — especially first-time voters — understand the election process from start to finish in a friendly, interactive, and nonpartisan way.
 
 ---
 
 ## 🧩 What It Does
 
-ElectoGuide is a conversational AI assistant powered by **Google Gemini 1.5 Flash** that answers questions about:
+ElectoGuide is a conversational AI assistant powered by **Google Gemini 2.0 Flash** that answers questions about:
 
-| Topic | Examples |
+| Feature | Description |
 |---|---|
-| 🗂️ Voter Registration | Eligibility, deadlines, how to register, update registration |
-| 🗓️ Election Timelines | Key dates, phases from registration to certification |
-| 🗳️ Voting Methods | In-person, early voting, mail-in / absentee ballots |
-| 📄 Ballot Understanding | How to read ballots, measures, propositions |
-| 📍 Polling Places | How to find your voting location, what to bring |
-| ✅ Election Day | Step-by-step guide for what to expect |
-| 🔢 Vote Counting | How ballots are counted and results certified |
-| 🏛️ Post-Election | Certification, transition, recounts |
+| **Voter Readiness Quiz** | Interactive quiz that generates a personalized action plan for voters |
+| **State-Aware Chat** | Ask about voter registration, EPIC cards, polling booths, and EVMs |
+| **Live Election Timeline** | Visual guide to the typical Indian election cycle |
+| **Export to PDF** | Save your personalized voting guide or chat history |
+| **Dark Mode** | Accessible, responsive, glassmorphism UI |
 
 ---
 
@@ -39,23 +36,23 @@ User Browser
      ▼
 Flask Web App (Python)
      │
-     ├── /           → Renders interactive UI (HTML/CSS/JS)
-     ├── /api/chat   → Proxies user messages to Gemini AI
-     ├── /api/timeline → Returns election phase data
-     └── /health     → Health check for Cloud Run
+     ├── /                 → Renders interactive UI (HTML/CSS/JS)
+     ├── /api/chat         → Proxies user messages to Gemini AI (Rate-limited, LRU session cache)
+     ├── /api/quiz-result  → Generates personalized voter action plan
+     └── /health           → Health check endpoint
      │
      ▼
-Google Gemini 1.5 Flash API
-(Nonpartisan civic education system prompt)
+Google Gemini 2.0 Flash API
+(Nonpartisan civic education system prompt with India-specific constraints)
 ```
 
 ### Key Design Decisions
 
-1. **Stateful chat sessions** — each browser session maintains conversation history so follow-up questions work naturally
-2. **Nonpartisan system prompt** — Gemini is instructed to never endorse candidates or parties
-3. **Quick topic chips** — pre-built common questions lower the barrier for users unfamiliar with voting
-4. **Visual election timeline** — illustrates the full cycle from registration to inauguration
-5. **Markdown rendering** — bot responses with lists, headers, and bold text render cleanly
+1. **Voter Readiness Quiz** — Turns a passive chatbot into an actionable tool. Users get a personalized voter checklist.
+2. **Stateful chat sessions** — Each browser session maintains conversation history using an LRU cache to prevent memory leaks.
+3. **Backend Hardening** — Implemented rate limiting, input validation, and secure session management.
+4. **Visual Polish** — Glassmorphism UI, dark mode support, and interactive scroll animations for a premium feel.
+5. **Offline Support** — Graceful degradation with an offline banner if the user loses connectivity.
 
 ---
 
@@ -63,7 +60,7 @@ Google Gemini 1.5 Flash API
 
 | Service | Usage |
 |---|---|
-| **Google Gemini 1.5 Flash** | Core AI model for conversational responses |
+| **Google Gemini 2.0 Flash** | Core AI model for conversational responses and quiz tips |
 | **Google Cloud Run** | Serverless container hosting — scales to zero when idle |
 | **Google Artifact Registry** | Docker image storage for deployment |
 
@@ -79,7 +76,7 @@ Google Gemini 1.5 Flash API
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/YOUR_USERNAME/election-assistant.git
+git clone https://github.com/Kunsh162007/election-assistant.git
 cd election-assistant
 
 # 2. Create virtual environment
@@ -90,8 +87,8 @@ source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
 # 4. Set your API key
-export GEMINI_API_KEY="your_api_key_here"
-# Windows: set GEMINI_API_KEY=your_api_key_here
+cp .env.example .env
+# Edit .env and add your GEMINI_API_KEY
 
 # 5. Run the app
 python app.py
@@ -113,25 +110,8 @@ gcloud config set project YOUR_PROJECT_ID
 # Build and deploy in one step
 gcloud run deploy election-assistant \
   --source . \
-  --region us-central1 \
+  --region asia-south1 \
   --platform managed \
-  --allow-unauthenticated \
-  --set-env-vars GEMINI_API_KEY="your_api_key_here"
-```
-
-### Option B — Docker + Cloud Run
-
-```bash
-# Build image
-docker build -t gcr.io/YOUR_PROJECT_ID/election-assistant .
-
-# Push to Artifact Registry
-docker push gcr.io/YOUR_PROJECT_ID/election-assistant
-
-# Deploy
-gcloud run deploy election-assistant \
-  --image gcr.io/YOUR_PROJECT_ID/election-assistant \
-  --region us-central1 \
   --allow-unauthenticated \
   --set-env-vars GEMINI_API_KEY="your_api_key_here"
 ```
@@ -142,39 +122,40 @@ gcloud run deploy election-assistant \
 
 ```
 election-assistant/
-├── app.py                 # Flask backend + Gemini integration
+├── app.py                 # Flask backend + Gemini integration + Rate Limiting
 ├── requirements.txt       # Python dependencies
 ├── Dockerfile             # Container config for Cloud Run
+├── .env.example           # Environment variables template
 ├── .gitignore
+├── .dockerignore
 ├── README.md
 ├── templates/
-│   └── index.html         # Main UI template
+│   └── index.html         # Main UI template (Chat, Quiz, Timeline)
 └── static/
-    ├── style.css          # Civic editorial design system
-    └── script.js          # Chat logic, markdown rendering, SPA navigation
+    ├── style.css          # Glassmorphism design system + Dark Mode
+    └── script.js          # Chat logic, Quiz engine, Markdown rendering
 ```
 
 ---
 
 ## 🔒 Security & Assumptions
 
-- **API key is stored as an environment variable** — never hardcoded or committed
-- **Non-root Docker user** — runs as `appuser` inside the container
-- **No PII collected** — session IDs are random, no user data is persisted
-- **Rate limiting** is handled by Cloud Run concurrency settings
-- The assistant provides **general civic information** only. Users are advised to verify deadlines with official sources (state/national election authorities)
-- This app assumes a general audience; for a production deployment, location-specific data (state/country APIs) would be integrated
+- **API key is stored in `.env`** — Never hardcoded or committed.
+- **Non-root Docker user** — Runs as `appuser` inside the container.
+- **Rate Limiting** — In-memory rate limiting prevents abuse (20 requests/minute per IP).
+- **Session Cleanup** — LRU cache eviction keeps memory usage stable.
+- **Input Validation** — Client and server-side length limits (2000 chars) prevent payload attacks.
 
 ---
 
 ## 🎨 Design Philosophy
 
-The UI follows a **civic editorial aesthetic** — deep navy + gold inspired by official government documents and democratic institutions. The design is intentionally trustworthy and clean, prioritizing readability and accessibility.
+The UI follows a **civic editorial aesthetic** — deep navy + gold inspired by official government documents, enhanced with modern **glassmorphism** and subtle animations.
 
-- Playfair Display (serif) for headings — authority and tradition
-- DM Sans for body text — modern and readable
-- Responsive for mobile voters checking the app on the go
-- Keyboard accessible (Enter to send, Tab navigation)
+- **Playfair Display (serif)** for headings — authority and tradition
+- **DM Sans** for body text — modern and readable
+- **Fully Responsive** for mobile voters checking the app on the go
+- **Accessible** with keyboard navigation support, focus rings, and dark mode.
 
 ---
 
@@ -184,4 +165,4 @@ MIT License — free to use and adapt for civic education purposes.
 
 ---
 
-*Built with ❤️ for GDG Prompt Wars — making democracy more accessible, one question at a time.*
+*Built with ❤️ for GDG Prompt Wars 2026 — making democracy more accessible, one question at a time.*
