@@ -58,20 +58,11 @@ def get_model():
     if _model is None and GEMINI_API_KEY:
         import google.generativeai as genai
         genai.configure(api_key=GEMINI_API_KEY)
-        # Try models in order of preference
-        for model_name in ["gemini-2.0-flash", "gemini-1.5-flash"]:
-            try:
-                _model = genai.GenerativeModel(
-                    model_name=model_name,
-                    system_instruction=SYSTEM_PROMPT
-                )
-                # Quick test to verify the model works
-                _model.generate_content("Hello")
-                print(f"Using model: {model_name}")
-                break
-            except Exception as e:
-                print(f"Model {model_name} failed: {e}")
-                _model = None
+        # Use gemini-1.5-flash (widely available on free tier)
+        _model = genai.GenerativeModel(
+            model_name="gemini-1.5-flash",
+            system_instruction=SYSTEM_PROMPT
+        )
     return _model
 
 
