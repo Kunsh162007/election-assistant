@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElectoGuide — Your Election Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🗳️</span>
+        <span class="logo-text">ElectoGuide</span>
+      </div>
+      <nav class="header-nav">
+        <button class="nav-btn active" data-view="chat">Chat</button>
+        <button class="nav-btn" data-view="timeline">Timeline</button>
+        <button class="nav-btn" data-view="about">About</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-star star-1">★</div>
+      <div class="hero-star star-2">★</div>
+      <div class="hero-star star-3">★</div>
+    </div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Powered by Google Gemini AI</p>
+      <h1 class="hero-title">Understand Your<br/><em>Vote. Your Voice.</em></h1>
+      <p class="hero-subtitle">Ask anything about the election process — registration, timelines, voting methods, ballot reading, and more.</p>
+    </div>
+  </section>
+
+  <!-- Main App -->
+  <main class="app-container">
+
+    <!-- CHAT VIEW -->
+    <div class="view active" id="view-chat">
+
+      <!-- Quick Topics -->
+      <section class="quick-topics">
+        <h2 class="section-label">Quick Topics</h2>
+        <div class="topics-grid">
+          {% for topic in quick_topics %}
+          <button class="topic-chip" data-query="{{ topic.query }}">
+            <span class="chip-icon">{{ topic.icon }}</span>
+            <span class="chip-label">{{ topic.label }}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Chat Window -->
+      <section class="chat-section">
+        <div class="chat-window" id="chatWindow">
+          <!-- Welcome message -->
+          <div class="message bot-message welcome-message">
+            <div class="msg-avatar">🗳️</div>
+            <div class="msg-bubble">
+              <p>Hello! I'm <strong>ElectoGuide</strong>, your nonpartisan election assistant. 👋</p>
+              <p>I can help you understand voter registration, election timelines, how to cast your ballot, and everything in between. Ask me anything — no question is too basic!</p>
+              <p class="msg-hint">💡 Try a quick topic above or type your question below.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Typing indicator -->
+        <div class="typing-indicator hidden" id="typingIndicator">
+          <div class="msg-avatar small">🗳️</div>
+          <div class="typing-dots">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <!-- Input -->
+        <div class="chat-input-area">
+          <textarea
+            id="chatInput"
+            class="chat-input"
+            placeholder="Ask about voter registration, elections, ballots..."
+            rows="1"
+          ></textarea>
+          <button class="send-btn" id="sendBtn" title="Send message">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+        <p class="disclaimer">ElectoGuide provides general civic information. For official deadlines and requirements, always verify with your local election authority.</p>
+      </section>
+    </div>
+
+    <!-- TIMELINE VIEW -->
+    <div class="view" id="view-timeline">
+      <section class="timeline-section">
+        <div class="timeline-header">
+          <h2>Election Timeline</h2>
+          <p>A typical election cycle from start to finish</p>
+        </div>
+        <div class="timeline">
+          {% for step in timeline %}
+          <div class="timeline-item" style="--index: {{ loop.index0 }}">
+            <div class="timeline-connector">
+              <div class="timeline-dot">{{ step.icon }}</div>
+              {% if not loop.last %}<div class="timeline-line"></div>{% endif %}
+            </div>
+            <div class="timeline-content">
+              <h3>{{ step.phase }}</h3>
+              <p>{{ step.desc }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="timeline-cta">
+          <p>Have questions about any of these steps?</p>
+          <button class="cta-btn" data-view="chat">Ask ElectoGuide →</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ABOUT VIEW -->
+    <div class="view" id="view-about">
+      <section class="about-section">
+        <div class="about-hero">
+          <div class="about-icon">🗳️</div>
+          <h2>About ElectoGuide</h2>
+          <p class="about-subtitle">Making democracy accessible, one question at a time.</p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-card">
+            <div class="about-card-icon">🤖</div>
+            <h3>Powered by Gemini AI</h3>
+            <p>Built on Google's Gemini 1.5 Flash model to deliver accurate, conversational answers about the election process.</p>
+          </div>
+          <div class="about-card">
+            <div class="about-card-icon">⚖️</div>
+            <h3>100% Nonpartisan</h3>
+            <p>ElectoGuide never endorses candidates, parties, or positions. Our mission is civic education, not political influence.</p>
+          </div>
+          <div class="about-card">
+            <div class="about-card-icon">🌍</div>
+            <h3>For Every Voter</h3>
+            <p>Whether you're a first-time voter or just need a refresher, ElectoGuide meets you where you are and explains clearly.</p>
+          </div>
+          <div class="about-card">
+            <div class="about-card-icon">🔒</div>
+            <h3>Privacy First</h3>
+            <p>We don't collect personal information. Ask freely — your queries are not linked to your identity.</p>
+          </div>
+        </div>
+
+        <div class="about-tech">
+          <h3>Built With</h3>
+          <div class="tech-stack">
+            <span class="tech-badge">Google Gemini AI</span>
+            <span class="tech-badge">Google Cloud Run</span>
+            <span class="tech-badge">Python Flask</span>
+            <span class="tech-badge">Docker</span>
+          </div>
+        </div>
+
+        <p class="about-disclaimer">
+          ElectoGuide is an informational tool. Always verify deadlines, requirements, and procedures with your official local or national election authority before taking action.
+        </p>
+      </section>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>ElectoGuide &mdash; Built for GDG Prompt Wars &mdash; Powered by Google Gemini</p>
+    <p class="footer-note">Nonpartisan civic education tool &bull; Not affiliated with any government agency</p>
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
