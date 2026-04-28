@@ -1,10 +1,31 @@
 import os
 import time
 import json
+import logging
 from collections import OrderedDict
 from flask import Flask, render_template, request, jsonify
 from datetime import datetime
 from dotenv import load_dotenv
+
+# Google Cloud Imports
+try:
+    import google.cloud.logging
+    from google.cloud import firestore
+    from google.cloud import error_reporting
+    
+    # Setup Google Cloud Logging
+    logging_client = google.cloud.logging.Client()
+    logging_client.setup_logging()
+    
+    # Setup Error Reporting
+    error_client = error_reporting.Client()
+    
+    # Setup Firestore
+    db = firestore.Client()
+    USE_FIRESTORE = True
+except Exception as e:
+    print(f"Google Cloud services not initialized: {e}")
+    USE_FIRESTORE = False
 
 # Load environment variables from .env file
 load_dotenv()
@@ -202,21 +223,47 @@ def chat():
     try:
         m = get_model()
         if m is None:
+            logging.error("AI model unavailable")
             return jsonify({"error": "AI model unavailable. Check API key."}), 500
 
-        if session_id in chat_sessions:
-            chat_sessions.move_to_end(session_id)
+        history = []
+        if USE_FIRESTORE:
+            # Persistent history from Firestore
+            doc_ref = db.collection("chat_sessions").document(session_id)
+            doc = doc_ref.get()
+            if doc.exists:
+                history = doc.to_dict().get("history", [])
+        elif session_id in chat_sessions:
+            # Fallback to memory history (not full chat object to be consistent)
+            history = chat_sessions[session_id]
+
+        # Start chat with history
+        chat_obj = m.start_chat(history=history)
+        response = chat_obj.send_message(user_message)
+        
+        # Update history
+        new_history = [
+            {"role": m.role, "parts": [p.text for p in m.parts]} 
+            for m in chat_obj.history
+        ]
+
+        if USE_FIRESTORE:
+            db.collection("chat_sessions").document(session_id).set({
+                "history": new_history,
+                "last_updated": firestore.SERVER_TIMESTAMP,
+                "client_ip": client_ip
+            })
         else:
-            chat_sessions[session_id] = m.start_chat(history=[])
+            chat_sessions[session_id] = new_history
             cleanup_sessions()
 
-        chat_obj = chat_sessions[session_id]
-        response = chat_obj.send_message(user_message)
-
+        logging.info(f"Chat successful for session {session_id}")
         return jsonify({"response": response.text, "session_id": session_id})
 
     except Exception as e:
+        error_client.report_exception()
         error_msg = str(e)
+        logging.error(f"Chat error: {error_msg}")
         if "API_KEY" in error_msg.upper() or "INVALID" in error_msg.upper():
             return jsonify({"error": "Invalid API key. Check GEMINI_API_KEY."}), 401
         if "QUOTA" in error_msg.upper() or "LIMIT" in error_msg.upper():
@@ -228,8 +275,14 @@ def chat():
 def clear_chat():
     data = request.json
     session_id = data.get("session_id", "default")
+    
+    if USE_FIRESTORE:
+        db.collection("chat_sessions").document(session_id).delete()
+        logging.info(f"Session {session_id} deleted from Firestore")
+    
     if session_id in chat_sessions:
         del chat_sessions[session_id]
+        
     return jsonify({"status": "cleared"})
 
 

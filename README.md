@@ -37,13 +37,17 @@ User Browser
 Flask Web App (Python)
      │
      ├── /                 → Renders interactive UI (HTML/CSS/JS)
-     ├── /api/chat         → Proxies user messages to Gemini AI (Rate-limited, LRU session cache)
+     ├── /api/chat         → Proxies user messages to Gemini AI
      ├── /api/quiz-result  → Generates personalized voter action plan
      └── /health           → Health check endpoint
      │
      ▼
-Google Gemini 2.0 Flash API
-(Nonpartisan civic education system prompt with India-specific constraints)
+ ┌─────────────────────────────────────────────────────────┐
+ │                  Google Cloud Services                   │
+ ├───────────┬───────────────┬─────────────┬───────────────┤
+ │  Gemini   │   Firestore   │   Logging   │ Error Report  │
+ │  (AI)     │ (Persistence) │ (Audit)     │ (Crashes)     │
+ └───────────┴───────────────┴─────────────┴───────────────┘
 ```
 
 ### Key Design Decisions
@@ -56,13 +60,31 @@ Google Gemini 2.0 Flash API
 
 ---
 
-## 🚀 Google Services Used
-
 | Service | Usage |
 |---|---|
-| **Google Gemini 2.0 Flash** | Core AI model for conversational responses and quiz tips |
+| **Google Gemini 2.5 Flash** | Core AI model for conversational responses and quiz tips |
 | **Google Cloud Run** | Serverless container hosting — scales to zero when idle |
+| **Google Cloud Firestore** | Persistent storage for chat sessions and user state |
+| **Google Cloud Logging** | Centralized structured logging for audit and debugging |
+| **Google Cloud Error Reporting** | Real-time crash and error tracking |
 | **Google Artifact Registry** | Docker image storage for deployment |
+
+---
+
+## 🧪 Testing & Quality Assurance
+
+ElectoGuide includes a comprehensive test suite using **pytest** and **pytest-mock**.
+
+```bash
+# Run tests
+python -m pytest tests/
+```
+
+Test coverage includes:
+- **API Endpoints**: Validation of all REST routes and response formats.
+- **AI Logic**: Mocked Gemini interactions to verify prompt handling.
+- **Voter Quiz**: Verification of readiness score calculations and action plan generation.
+- **Persistence**: Verification of Firestore and memory-fallback session management.
 
 ---
 
