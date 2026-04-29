@@ -2,8 +2,8 @@ flask==3.0.3
 google-generativeai>=0.8.0
 gunicorn==22.0.0
 python-dotenv==1.0.1
-google-cloud-firestore
-google-cloud-logging
-google-cloud-error-reporting
-pytest
-pytest-mock
+google-cloud-firestore>=2.11.1
+google-cloud-logging>=3.6.0
+google-cloud-error-reporting>=1.8.1
+pytest>=7.4.0
+pytest-mock>=3.11.1
