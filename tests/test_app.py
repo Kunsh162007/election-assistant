@@ -1,7 +1,8 @@
 import pytest
 import json
+import time
 from unittest.mock import MagicMock, patch
-from app import app
+from app import app, rate_limits, check_rate_limit, RATE_LIMIT_WINDOW, RATE_LIMIT_MAX
 
 @pytest.fixture
 def client():
@@ -83,3 +84,32 @@ def test_clear_chat(client):
                            content_type='application/json')
     assert response.status_code == 200
     assert json.loads(response.data)['status'] == 'cleared'
+
+def test_get_quick_topics(client):
+    """Test getting quick topics."""
+    response = client.get('/api/quick-topics')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert isinstance(data, list)
+    assert len(data) > 0
+
+def test_get_timeline(client):
+    """Test getting timeline."""
+    response = client.get('/api/timeline')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert isinstance(data, list)
+    assert len(data) > 0
+
+def test_rate_limit():
+    """Test rate limiting logic."""
+    ip = "192.168.1.1"
+    rate_limits.clear()
+    
+    # Should allow up to RATE_LIMIT_MAX requests
+    for _ in range(RATE_LIMIT_MAX):
+        assert check_rate_limit(ip) is True
+        
+    # The next one should fail
+    assert check_rate_limit(ip) is False
+

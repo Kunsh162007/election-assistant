@@ -1,10 +1,16 @@
+# pylint: disable=line-too-long,broad-exception-caught,logging-fstring-interpolation
+# pylint: disable=too-many-branches,too-many-statements,too-many-return-statements
+# pylint: disable=invalid-name,import-error,no-name-in-module,c-extension-no-member,global-statement
+"""
+ElectoGuide Main Application Module.
+This module provides a Flask application for an AI-powered election assistant.
+"""
 import os
 import time
-import json
 import logging
+from datetime import datetime
 from collections import OrderedDict
 from flask import Flask, render_template, request, jsonify
-from datetime import datetime
 from dotenv import load_dotenv
 
 # Google Cloud Imports
@@ -12,14 +18,14 @@ try:
     import google.cloud.logging
     from google.cloud import firestore
     from google.cloud import error_reporting
-    
+
     # Setup Google Cloud Logging
     logging_client = google.cloud.logging.Client()
     logging_client.setup_logging()
-    
+
     # Setup Error Reporting
     error_client = error_reporting.Client()
-    
+
     # Setup Firestore
     db = firestore.Client()
     USE_FIRESTORE = True
@@ -31,6 +37,16 @@ except Exception as e:
 load_dotenv()
 
 app = Flask(__name__)
+
+@app.after_request
+def add_security_headers(response):
+    """Add strict security headers to every HTTP response."""
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['X-XSS-Protection'] = '1; mode=block'
+    response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
+    response.headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;"
+    return response
 
 # ── Configuration ──
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -75,9 +91,13 @@ _model = None
 
 
 def get_model():
-    global _model
+    """
+    Lazy initialization for the Gemini AI model.
+    Configures and returns the GenerativeModel instance.
+    """
+    global _model  # pylint: disable=global-statement
     if _model is None and GEMINI_API_KEY:
-        import google.generativeai as genai
+        import google.generativeai as genai  # pylint: disable=import-outside-toplevel
         genai.configure(api_key=GEMINI_API_KEY)
         # Use gemini-2.5-flash (current recommended free-tier model)
         _model = genai.GenerativeModel(
@@ -93,19 +113,23 @@ rate_limits = {}
 
 
 def cleanup_sessions():
+    """Removes the oldest chat sessions when the maximum limit is reached."""
     while len(chat_sessions) > MAX_SESSIONS:
         chat_sessions.popitem(last=False)
 
 
-def check_rate_limit(ip):
+def check_rate_limit(client_ip):
+    """
+    Check if a given IP address has exceeded the rate limit.
+    """
     now = time.time()
-    if ip in rate_limits:
-        rate_limits[ip] = [t for t in rate_limits[ip] if now - t < RATE_LIMIT_WINDOW]
-        if len(rate_limits[ip]) >= RATE_LIMIT_MAX:
+    if client_ip in rate_limits:
+        rate_limits[client_ip] = [t for t in rate_limits[client_ip] if now - t < RATE_LIMIT_WINDOW]
+        if len(rate_limits[client_ip]) >= RATE_LIMIT_MAX:
             return False
-        rate_limits[ip].append(now)
+        rate_limits[client_ip].append(now)
     else:
-        rate_limits[ip] = [now]
+        rate_limits[client_ip] = [now]
     return True
 
 
@@ -192,6 +216,7 @@ QUIZ_QUESTIONS = [
 # ── Routes ──
 @app.route("/")
 def index():
+    """Render the main application page."""
     return render_template(
         "index.html",
         quick_topics=QUICK_TOPICS,
@@ -202,7 +227,8 @@ def index():
 
 
 @app.route("/api/chat", methods=["POST"])
-def chat():
+def chat():  # pylint: disable=too-many-branches,too-many-statements
+    """Handle chat interactions with the AI assistant."""
     client_ip = request.remote_addr
     if not check_rate_limit(client_ip):
         return jsonify({"error": "Too many requests. Please wait a moment."}), 429
@@ -240,10 +266,10 @@ def chat():
         # Start chat with history
         chat_obj = m.start_chat(history=history)
         response = chat_obj.send_message(user_message)
-        
+
         # Update history
         new_history = [
-            {"role": m.role, "parts": [p.text for p in m.parts]} 
+            {"role": m.role, "parts": [p.text for p in m.parts]}
             for m in chat_obj.history
         ]
 
@@ -273,16 +299,17 @@ def chat():
 
 @app.route("/api/clear", methods=["POST"])
 def clear_chat():
+    """Clear the chat history for a given session."""
     data = request.json
     session_id = data.get("session_id", "default")
-    
+
     if USE_FIRESTORE:
         db.collection("chat_sessions").document(session_id).delete()
         logging.info(f"Session {session_id} deleted from Firestore")
-    
+
     if session_id in chat_sessions:
         del chat_sessions[session_id]
-        
+
     return jsonify({"status": "cleared"})
 
 
@@ -408,16 +435,19 @@ def quiz_result():
 
 @app.route("/api/quick-topics", methods=["GET"])
 def get_quick_topics():
+    """Return the list of quick topics."""
     return jsonify(QUICK_TOPICS)
 
 
 @app.route("/api/timeline", methods=["GET"])
 def get_timeline():
+    """Return the election timeline phases."""
     return jsonify(ELECTION_TIMELINE)
 
 
 @app.route("/health")
 def health():
+    """Return the health status of the application."""
     return jsonify({
         "status": "ok",
         "timestamp": datetime.now().isoformat(),

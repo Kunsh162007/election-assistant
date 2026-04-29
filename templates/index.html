@@ -31,8 +31,8 @@
         <button class="nav-btn" data-view="timeline" aria-label="Timeline view">Timeline</button>
         <button class="nav-btn" data-view="about" aria-label="About view">About</button>
         <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
-          <span class="theme-icon-light">🌙</span>
-          <span class="theme-icon-dark">☀️</span>
+          <span class="theme-icon-light" aria-hidden="true">🌙</span>
+          <span class="theme-icon-dark" aria-hidden="true">☀️</span>
         </button>
       </nav>
     </div>
@@ -65,7 +65,7 @@
         <div class="topics-grid">
           {% for topic in quick_topics %}
           <button class="topic-chip" data-query="{{ topic.query }}" aria-label="{{ topic.label }}">
-            <span class="chip-icon">{{ topic.icon }}</span>
+            <span class="chip-icon" aria-hidden="true">{{ topic.icon }}</span>
             <span class="chip-label">{{ topic.label }}</span>
           </button>
           {% endfor %}
@@ -91,7 +91,7 @@
         <div class="chat-window" id="chatWindow" role="log" aria-live="polite">
           <!-- Welcome message -->
           <div class="message bot-message welcome-message">
-            <div class="msg-avatar">🗳️</div>
+            <div class="msg-avatar" aria-hidden="true">🗳️</div>
             <div class="msg-bubble">
               <p>Hello! I'm <strong>ElectoGuide</strong>, your nonpartisan election assistant. 👋</p>
               <p>I can help you understand voter registration, election timelines, how to use the EVM, your voting rights, and everything in between.</p>
@@ -102,7 +102,7 @@
 
         <!-- Typing indicator -->
         <div class="typing-indicator hidden" id="typingIndicator">
-          <div class="msg-avatar small">🗳️</div>
+          <div class="msg-avatar small" aria-hidden="true">🗳️</div>
           <div class="typing-dots">
             <span></span><span></span><span></span>
           </div>
@@ -122,7 +122,7 @@
             <span class="char-counter" id="charCounter">0 / 2000</span>
           </div>
           <button class="send-btn" id="sendBtn" title="Send message" aria-label="Send message">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="22" y1="2" x2="11" y2="13"></line>
               <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
             </svg>
@@ -137,7 +137,7 @@
       <section class="quiz-section">
         <!-- Quiz Intro -->
         <div class="quiz-intro" id="quizIntro">
-          <div class="quiz-intro-icon">📊</div>
+          <div class="quiz-intro-icon" aria-hidden="true">📊</div>
           <h2>Voter Readiness Quiz</h2>
           <p>Answer 6 quick questions to find out how prepared you are to vote — and get a personalized action plan.</p>
           <button class="quiz-start-btn" id="quizStartBtn">Start Quiz →</button>
@@ -162,7 +162,7 @@
         <!-- Quiz Results -->
         <div class="quiz-results hidden" id="quizResults">
           <div class="quiz-score-ring" id="quizScoreRing">
-            <svg viewBox="0 0 120 120">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
               <circle class="ring-bg" cx="60" cy="60" r="52" />
               <circle class="ring-fill" cx="60" cy="60" r="52" id="quizRingFill" />
             </svg>
@@ -191,7 +191,7 @@
           {% for step in timeline %}
           <div class="timeline-item reveal-item" style="--index: {{ loop.index0 }}">
             <div class="timeline-connector">
-              <div class="timeline-dot">{{ step.icon }}</div>
+              <div class="timeline-dot" aria-hidden="true">{{ step.icon }}</div>
               {% if not loop.last %}<div class="timeline-line"></div>{% endif %}
             </div>
             <div class="timeline-content">
@@ -212,29 +212,29 @@
     <div class="view" id="view-about" role="tabpanel">
       <section class="about-section">
         <div class="about-hero">
-          <div class="about-icon">🗳️</div>
+          <div class="about-icon" aria-hidden="true">🗳️</div>
           <h2>About ElectoGuide</h2>
           <p class="about-subtitle">Making democracy accessible, one question at a time.</p>
         </div>
 
         <div class="about-grid">
           <div class="about-card reveal-item">
-            <div class="about-card-icon">🤖</div>
+            <div class="about-card-icon" aria-hidden="true">🤖</div>
             <h3>Powered by Gemini AI</h3>
             <p>Built on Google's Gemini 2.0 Flash model for accurate, conversational answers about elections worldwide.</p>
           </div>
           <div class="about-card reveal-item">
-            <div class="about-card-icon">⚖️</div>
+            <div class="about-card-icon" aria-hidden="true">⚖️</div>
             <h3>100% Nonpartisan</h3>
             <p>ElectoGuide never endorses candidates, parties, or positions. Our mission is civic education, not influence.</p>
           </div>
           <div class="about-card reveal-item">
-            <div class="about-card-icon">🇮🇳</div>
+            <div class="about-card-icon" aria-hidden="true">🇮🇳</div>
             <h3>India-Focused</h3>
             <p>Deep knowledge of ECI processes, EVM voting, EPIC cards, NVSP portal, and state-specific election procedures.</p>
           </div>
           <div class="about-card reveal-item">
-            <div class="about-card-icon">🔒</div>
+            <div class="about-card-icon" aria-hidden="true">🔒</div>
             <h3>Privacy First</h3>
             <p>No personal data collected. No login required. Your questions stay between you and the AI.</p>
           </div>
